@@ -5,6 +5,7 @@ from app import (
     get_ai_response,
     generate_conversation_title,
     extract_and_save_memories,
+    get_last_tool_activity,
 )
 
 from database import (
@@ -16,10 +17,18 @@ from database import (
     update_conversation_title,
 )
 
-# Initialize database
+
+# ---------------------------------
+# DATABASE INITIALIZATION
+# ---------------------------------
+
 initialize_database()
 
-# Page configuration
+
+# ---------------------------------
+# PAGE CONFIGURATION
+# ---------------------------------
+
 st.set_page_config(
     page_title="NEXORA AI",
     page_icon="🤖",
@@ -27,23 +36,32 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Custom styling
+
+# ---------------------------------
+# CUSTOM STYLING
+# ---------------------------------
+
 st.markdown("""
 <style>
+
 .stApp {
     background: linear-gradient(135deg, #080d1b, #11152b);
     color: #f1f5ff;
 }
+
 [data-testid="stSidebar"] {
     background: #0b1020;
     border-right: 1px solid #242b45;
 }
+
 [data-testid="stHeader"] {
     background: transparent;
 }
+
 h1, h2, h3, p, label {
     color: #f1f5ff;
 }
+
 .hero {
     background: linear-gradient(120deg, #17264c, #292052);
     padding: 35px;
@@ -51,20 +69,24 @@ h1, h2, h3, p, label {
     border-radius: 22px;
     margin: 15px 0 25px 0;
 }
+
 .hero h1 {
     font-size: 42px;
     margin-bottom: 8px;
 }
+
 .hero p {
     color: #c5d0ef;
     font-size: 16px;
 }
+
 .tag {
     color: #9ebaff;
     letter-spacing: 3px;
     font-size: 12px;
     font-weight: bold;
 }
+
 .stButton button {
     background: linear-gradient(90deg, #526cff, #925bff);
     color: white;
@@ -72,10 +94,12 @@ h1, h2, h3, p, label {
     border-radius: 10px;
     min-height: 42px;
 }
+
 [data-testid="stChatInput"] {
     border: 1px solid #48547b;
     border-radius: 15px;
 }
+
 [data-testid="stChatMessage"] {
     background: #151c32;
     border: 1px solid #252f50;
@@ -83,14 +107,19 @@ h1, h2, h3, p, label {
     padding: 12px;
     margin-bottom: 12px;
 }
+
 hr {
     border-color: #29324d;
 }
+
 </style>
 """, unsafe_allow_html=True)
 
 
-# Session state
+# ---------------------------------
+# SESSION STATE
+# ---------------------------------
+
 if "conversation_id" not in st.session_state:
     st.session_state.conversation_id = None
 
@@ -98,7 +127,10 @@ if "messages" not in st.session_state:
     st.session_state.messages = []
 
 
-# Load conversation
+# ---------------------------------
+# CONVERSATION FUNCTIONS
+# ---------------------------------
+
 def load_conversation(conversation_id):
 
     st.session_state.conversation_id = conversation_id
@@ -108,7 +140,6 @@ def load_conversation(conversation_id):
     )
 
 
-# Create new conversation
 def start_new_conversation():
 
     new_id = create_conversation()
@@ -117,14 +148,21 @@ def start_new_conversation():
     st.session_state.messages = []
 
 
-# Sidebar
+# ---------------------------------
+# SIDEBAR
+# ---------------------------------
+
 with st.sidebar:
 
     st.markdown("## 🤖 NEXORA AI")
     st.caption("INTELLIGENCE WORKSPACE")
+
     st.divider()
 
-    if st.button("＋ New Conversation", use_container_width=True):
+    if st.button(
+        "＋ New Conversation",
+        use_container_width=True
+    ):
 
         start_new_conversation()
         st.rerun()
@@ -162,7 +200,9 @@ with st.sidebar:
     - 💬 Intelligent Chat
     - 🧠 Long-Term AI Memory
     - ⚡ AI Agent
-    - 🛠️ Smart Tools
+    - 🧮 Smart Calculator
+    - 🌐 Web Search
+    - 🕒 Date & Time
     """)
 
     st.divider()
@@ -170,12 +210,18 @@ with st.sidebar:
     st.caption("Powered by Python & Groq Cloud AI")
 
 
-# Create first conversation if needed
+# ---------------------------------
+# CREATE FIRST CONVERSATION
+# ---------------------------------
+
 if st.session_state.conversation_id is None:
     start_new_conversation()
 
 
-# Main welcome section
+# ---------------------------------
+# MAIN WELCOME SECTION
+# ---------------------------------
+
 st.markdown("""
 <div class="hero">
     <div class="tag">YOUR PERSONAL AI WORKSPACE</div>
@@ -186,7 +232,10 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-# Welcome suggestions
+# ---------------------------------
+# WELCOME SUGGESTIONS
+# ---------------------------------
+
 if not st.session_state.messages:
 
     st.markdown("### ✨ What would you like to explore?")
@@ -194,28 +243,43 @@ if not st.session_state.messages:
     col1, col2, col3 = st.columns(3)
 
     with col1:
-        st.info("💡 **Learn Something**\n\nUnderstand difficult topics.")
+        st.info(
+            "💡 **Learn Something**\n\n"
+            "Understand difficult topics."
+        )
 
     with col2:
-        st.info("⚡ **Get Things Done**\n\nPlan and solve everyday tasks.")
+        st.info(
+            "⚡ **Get Things Done**\n\n"
+            "Plan and solve everyday tasks."
+        )
 
     with col3:
-        st.info("🧠 **Explore Ideas**\n\nBrainstorm and create something new.")
+        st.info(
+            "🧠 **Explore Ideas**\n\n"
+            "Brainstorm and create something new."
+        )
 
 
-# Display messages
+# ---------------------------------
+# DISPLAY CHAT HISTORY
+# ---------------------------------
+
 for message in st.session_state.messages:
 
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
 
-# Chat input
+# ---------------------------------
+# CHAT INPUT
+# ---------------------------------
+
 prompt = st.chat_input("Message NEXORA AI...")
+
 
 if prompt:
 
-    # Check first user message
     is_first_message = not any(
         message["role"] == "user"
         for message in st.session_state.messages
@@ -249,10 +313,10 @@ if prompt:
     with st.chat_message("user"):
         st.markdown(prompt)
 
-    # Generate AI response
+    # Generate agent response
     with st.chat_message("assistant"):
 
-        with st.spinner("NEXORA AI is thinking..."):
+        with st.spinner("NEXORA AI Agent is thinking..."):
 
             try:
 
@@ -261,6 +325,28 @@ if prompt:
                 )
 
                 st.markdown(answer)
+
+                # Show agent tool activity
+                used_tools = get_last_tool_activity()
+
+                if used_tools:
+
+                    tool_names = {
+                        "calculate": "Calculator",
+                        "web_search": "Web Search",
+                        "get_current_datetime": "Date & Time",
+                    }
+
+                    with st.expander(
+                        "🛠️ NEXORA AI Agent Activity"
+                    ):
+
+                        for tool in used_tools:
+
+                            st.write(
+                                f"✅ Used: "
+                                f"{tool_names.get(tool, tool)}"
+                            )
 
                 # Save assistant response
                 save_message(
@@ -274,7 +360,7 @@ if prompt:
                     "content": answer
                 })
 
-                # Extract and save long-term memories
+                # Extract long-term memories
                 with st.spinner("Updating NEXORA memory..."):
 
                     extract_and_save_memories(
