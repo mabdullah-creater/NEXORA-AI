@@ -399,3 +399,5 @@ def generate_conversation_title(first_message):
 
     except Exception:
         return " ".join(first_message.split()[:5])[:40]
+
+
